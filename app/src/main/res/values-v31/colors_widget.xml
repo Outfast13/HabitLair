@@ -1,0 +1,8 @@
+<resources>
+    <color name="w_dyn_bg">@android:color/system_neutral1_10</color>
+    <color name="w_dyn_text">@android:color/system_neutral1_900</color>
+    <color name="w_dyn_muted">@android:color/system_neutral2_700</color>
+    <color name="w_dyn_accent">@android:color/system_accent1_600</color>
+    <color name="w_dyn_track">@android:color/system_accent1_100</color>
+    <color name="w_dyn_outline">@android:color/system_neutral2_500</color>
+</resources>

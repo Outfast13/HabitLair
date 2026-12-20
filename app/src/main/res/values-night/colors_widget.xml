@@ -1,0 +1,8 @@
+<resources>
+    <color name="w_dyn_bg">#FF1E1B1D</color>
+    <color name="w_dyn_text">#FFE6E1E3</color>
+    <color name="w_dyn_muted">#FFC9C4C8</color>
+    <color name="w_dyn_accent">#FFFFB1C3</color>
+    <color name="w_dyn_track">#FF4A4146</color>
+    <color name="w_dyn_outline">#FF948E92</color>
+</resources>

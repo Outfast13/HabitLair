@@ -1,0 +1,9 @@
+<resources>
+    <!-- Material You widget colours: light fallback for Android 11 and older -->
+    <color name="w_dyn_bg">#FFFBF8FA</color>
+    <color name="w_dyn_text">#FF1C1B1F</color>
+    <color name="w_dyn_muted">#FF5F5A62</color>
+    <color name="w_dyn_accent">#FFB3264D</color>
+    <color name="w_dyn_track">#FFE8DDE2</color>
+    <color name="w_dyn_outline">#FF857D84</color>
+</resources>
