@@ -32,13 +32,13 @@ A clean, privacy-first Android habit tracker, task manager, journal, and optiona
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/today.jpg" alt="Today Screen" width="220" />
-  <img src="screenshots/tasks.jpg" alt="Tasks Screen" width="220" />
-  <img src="screenshots/journal.jpg" alt="Journal Screen" width="220" />
-  <img src="screenshots/aichat.jpg" alt="AI Coach Chat" width="220" />
+  <img src="screenshots/today.jpg" alt="today" width="220" />
+  <img src="screenshots/tasks.jpg" alt="tasks" width="220" />
+  <img src="screenshots/journal.jpg" alt="journal" width="220" />
+  <img src="screenshots/aichat.jpg" alt="aichat" width="220" />
 </p>
 
-| Today | Tasks | Journal | AI Coach |
+| today | tasks | journal | aichat |
 | :---: | :---: | :---: | :---: |
 | Daily habits, tasks & progress ring | Priorities, due dates & sub-tasks | Moods, tags, search & attachments | BYOK chat with preview & undo |
 
