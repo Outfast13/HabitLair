@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -187,7 +188,7 @@ private fun buildQr(text: String): Array<BooleanArray> {
 fun QrCode(content: String, modifier: Modifier = Modifier) {
     val grid = remember(content) { buildQr(content) }
     val n = grid.size
-    androidx.compose.foundation.Canvas(modifier.aspectRatio(1f)) {
+    Canvas(modifier.aspectRatio(1f)) {
         val cell = size.width / n
         val finder = 7
         fun inFinder(r: Int, c: Int) = (r < finder && c < finder) || (r < finder && c >= n - finder) || (r >= n - finder && c < finder)
