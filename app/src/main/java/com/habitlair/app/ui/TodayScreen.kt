@@ -30,11 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -42,7 +40,6 @@ import com.habitlair.app.data.*
 import com.habitlair.app.timer.StopwatchState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.combinedClickable
 import java.time.LocalDate
 
 /**
@@ -189,7 +186,6 @@ fun TodayScreen(nav: NavController) {
     var searching by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var filterMenu by remember { mutableStateOf(false) }
-    var fabMenu by remember { mutableStateOf(false) }
     var jump by remember { mutableStateOf(false) }
     var habitSheet by remember { mutableStateOf<Open<Habit>?>(null) }
     var taskSheet by remember { mutableStateOf<Open<TaskUi>?>(null) }
@@ -265,13 +261,34 @@ fun TodayScreen(nav: NavController) {
             ) else TopAppBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 title = {
-                    if (searching) TextField(query, { query = it }, singleLine = true, placeholder = { Text("Search today") },
-                        colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
-                    else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(dayTitle(selectedDay, today), style = MaterialTheme.typography.titleLarge, maxLines = 1, softWrap = false)
-                        if (selectedDay != today) FilledTonalButton({ selectedDay = today }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                            Icon(Icons.Filled.Today, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Today")
+                    if (searching) TextField(
+                        query, { query = it }, singleLine = true, placeholder = { Text("Search today") },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent
+                        )
+                    ) else Row(
+                        Modifier.fillMaxWidth().padding(end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            dayTitle(selectedDay, today),
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (selectedDay != today) FilledTonalButton(
+                            onClick = { selectedDay = today },
+                            contentPadding = PaddingValues(horizontal = 10.dp),
+                            modifier = Modifier.height(34.dp)
+                        ) {
+                            Icon(Icons.Filled.Today, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Today", maxLines = 1, softWrap = false)
                         }
                     }
                 },
@@ -336,25 +353,25 @@ fun TodayScreen(nav: NavController) {
                     val key = "h${ui.habit.id}"
                     val hid = ui.habit.id
                     Column(Modifier.animateItem()) {
-                    HabitRow(
-                        ui, selectedDay, today, key in selected, selecting, hid in collapsed, sw,
-                        onSelectToggle = { toggleSel(key) }, onLongClick = { longPress(key) },
-                        onToggle = { hvm.toggle(hid, selectedDay) },
-                        onAdd = { delta -> hvm.addProgress(hid, selectedDay, delta) },
-                        onEditValue = { valueFor = ui }, onStartTimer = { container.stopwatch.toggle(hid) }, onTimerSave = { container.stopwatch.finish() },
-                        onToggleSub = { sub -> hvm.toggleSub(sub.id, hid, selectedDay) },
-                        onToggleCollapse = { collapsed = if (hid in collapsed) collapsed - hid else collapsed + hid }
-                    )
-                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                        HabitRow(
+                            ui, selectedDay, today, key in selected, selecting, hid in collapsed, sw,
+                            onSelectToggle = { toggleSel(key) }, onLongClick = { longPress(key) },
+                            onToggle = { hvm.toggle(hid, selectedDay) },
+                            onAdd = { delta -> hvm.addProgress(hid, selectedDay, delta) },
+                            onEditValue = { valueFor = ui }, onStartTimer = { container.stopwatch.toggle(hid) }, onTimerSave = { container.stopwatch.finish() },
+                            onToggleSub = { sub -> hvm.toggleSub(sub.id, hid, selectedDay) },
+                            onToggleCollapse = { collapsed = if (hid in collapsed) collapsed - hid else collapsed + hid }
+                        )
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     }
                 }
                 items(dayTasks, key = { "t${it.task.id}" }) { t ->
                     val key = "t${t.task.id}"
                     Column(Modifier.animateItem()) {
-                    TaskRow(t, key in selected,
-                        onClick = { if (selecting) toggleSel(key) else tvm.setDone(t.task.id, !t.task.done) },
-                        onLongClick = { longPress(key) })
-                    HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                        TaskRow(t, key in selected,
+                            onClick = { if (selecting) toggleSel(key) else tvm.setDone(t.task.id, !t.task.done) },
+                            onLongClick = { longPress(key) })
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     }
                 }
             }
