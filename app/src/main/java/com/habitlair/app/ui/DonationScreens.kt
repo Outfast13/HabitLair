@@ -12,7 +12,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,7 +30,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -43,18 +41,26 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
-import com.habitlair.app.data.DonationAddresses
 import kotlinx.coroutines.launch
 
-/** One supported coin / network. Addresses come from [DonationAddresses]. */
+private const val WALLET_USDT_BEP20 = "0x512bB9B950d4b6176f2142F315A7aC6C6E45ACAa"
+private const val WALLET_SOLANA = "JCD81S9xs5a8jhkbBHuoXMFuDC4whVg1Z7jgkpYvkB56"
+private const val WALLET_BITCOIN = "bc1qvh7c26gfcnsn6c8u8prpgpfqp3u56xnm4sd5ye"
+
+/** One supported coin / network. */
 private data class CryptoOption(
-    val tab: String, val title: String, val address: String, val warning: String, val badge: String, val badgeColor: Color
+    val tab: String,
+    val title: String,
+    val address: String,
+    val warning: String,
+    val badge: String,
+    val badgeColor: Color
 )
 
 private val cryptoOptions = listOf(
-    CryptoOption("USDT · BEP20", "USDT (BNB Smart Chain / BEP20)", DonationAddresses.USDT_BEP20, "Send USDT on BNB Smart Chain (BEP20) only", "₮", Color(0xFF26A17B)),
-    CryptoOption("Solana", "Solana (SOL)", DonationAddresses.SOLANA, "Send SOL or USDC on Solana network only", "◎", Color(0xFF7B3FE4)),
-    CryptoOption("Bitcoin", "Bitcoin (BTC)", DonationAddresses.BITCOIN, "Send BTC on Bitcoin Mainnet only", "₿", Color(0xFFF7931A))
+    CryptoOption("USDT · BEP20", "USDT (BNB Smart Chain / BEP20)", WALLET_USDT_BEP20, "Send USDT on BNB Smart Chain (BEP20) only", "₮", Color(0xFF26A17B)),
+    CryptoOption("Solana", "Solana (SOL)", WALLET_SOLANA, "Send SOL or USDC on Solana network only", "◎", Color(0xFF7B3FE4)),
+    CryptoOption("Bitcoin", "Bitcoin (BTC)", WALLET_BITCOIN, "Send BTC on Bitcoin Mainnet only", "₿", Color(0xFFF7931A))
 )
 
 // ------------------------------------------------------------------------------------------------
@@ -70,8 +76,10 @@ fun DonationBanner(onDonate: () -> Unit, onNoBegging: () -> Unit, onClose: () ->
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Enjoying the app? Support ongoing development!", Modifier.weight(1f).padding(top = 6.dp),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer
+                    "Enjoying the app? Support ongoing development!",
+                    Modifier.weight(1f).padding(top = 6.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 IconButton(onClose) { Icon(Icons.Filled.Close, "Dismiss for a week", tint = MaterialTheme.colorScheme.onSecondaryContainer) }
             }
@@ -112,11 +120,15 @@ fun DonationScreen(nav: NavController) {
             )
         }
     ) { pv ->
-        Column(Modifier.padding(pv).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier.padding(pv).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             Text("Thank you for even thinking about this 💛", style = MaterialTheme.typography.titleLarge)
             Text(
                 "Donations are completely optional. HabitLair stays fully usable without them, and every contribution just helps me keep building and improving it.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 cryptoOptions.forEachIndexed { i, o -> FilterChip(selected == i, { selected = i }, { Text(o.tab) }) }
@@ -125,9 +137,14 @@ fun DonationScreen(nav: NavController) {
                 val o = cryptoOptions[i]
                 CryptoCard(
                     o,
-                    onCopy = { copyAddress(ctx, o.address); scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar("Address copied!") } },
+                    onCopy = {
+                        copyAddress(ctx, o.address)
+                        scope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar("Address copied!") }
+                    },
                     onShare = {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "${o.title} address: ${o.address}")
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, "${o.title} address: ${o.address}")
                         ctx.startActivity(Intent.createChooser(send, "Share address"))
                     }
                 )
@@ -152,7 +169,14 @@ private fun CryptoCard(o: CryptoOption, onCopy: () -> Unit, onShare: () -> Unit)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(o.address, color = Color.Black, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    o.address,
+                    color = Color.Black,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge
+                )
             }
         }
         Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFF33281F), modifier = Modifier.fillMaxWidth()) {
@@ -164,10 +188,14 @@ private fun CryptoCard(o: CryptoOption, onCopy: () -> Unit, onShare: () -> Unit)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onCopy, Modifier.weight(1f).height(56.dp)) {
-                Icon(Icons.Filled.ContentCopy, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Copy Address")
+                Icon(Icons.Filled.ContentCopy, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Copy Address")
             }
             FilledTonalButton(onShare, Modifier.weight(1f).height(56.dp)) {
-                Icon(Icons.Filled.Share, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Share")
+                Icon(Icons.Filled.Share, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Share")
             }
         }
     }
@@ -178,7 +206,11 @@ private fun CryptoCard(o: CryptoOption, onCopy: () -> Unit, onShare: () -> Unit)
 // ------------------------------------------------------------------------------------------------
 
 private fun buildQr(text: String): Array<BooleanArray> {
-    val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H, EncodeHintType.MARGIN to 0, EncodeHintType.CHARACTER_SET to "UTF-8")
+    val hints = mapOf(
+        EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H,
+        EncodeHintType.MARGIN to 0,
+        EncodeHintType.CHARACTER_SET to "UTF-8"
+    )
     val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 1, 1, hints)
     val n = m.width
     return Array(n) { r -> BooleanArray(n) { c -> m.get(c, r) } }
@@ -197,7 +229,7 @@ fun QrCode(content: String, modifier: Modifier = Modifier) {
         for (r in 0 until n) {
             for (c in 0 until n) {
                 if (!grid[r][c] || inFinder(r, c)) continue
-                if (r in logoFrom until logoTo && c in logoFrom until logoTo) continue   // room for the logo badge
+                if (r in logoFrom until logoTo && c in logoFrom until logoTo) continue
                 drawCircle(Color.Black, cell * 0.46f, Offset((c + 0.5f) * cell, (r + 0.5f) * cell))
             }
         }
@@ -224,19 +256,26 @@ fun NoBeggingScreen(nav: NavController) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                windowInsets = WindowInsets(0, 0, 0, 0), title = {},
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                title = {},
                 navigationIcon = { FilledTonalIconButton({ nav.popBackStack() }, Modifier.padding(start = 8.dp)) { Icon(Icons.Filled.Close, "Close") } }
             )
         }
     ) { pv ->
         Column(
             Modifier.padding(pv).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Text("😭", fontSize = 88.sp)
             Text(
-                "Wait—before you crush my dreams: I built this entire app from scratch hoping to fund my future Rolex, garage of supercars, and convincing someone's parents to let me marry their daughter.\\n\\nThe banner literally shows up ONCE A WEEK. Just let me dream 😭😭💔",
-                style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center
+                """
+                Wait—before you crush my dreams: I built this entire app from scratch hoping to fund my future Rolex, garage of supercars, and convincing someone's parents to let me marry their daughter.
+
+                The banner literally shows up ONCE A WEEK. Just let me dream 😭😭💔
+                """.trimIndent(),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(4.dp))
             Button(
