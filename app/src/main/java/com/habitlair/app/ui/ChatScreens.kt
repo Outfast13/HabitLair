@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
@@ -53,7 +55,6 @@ import com.habitlair.app.data.AppSettings
 import com.habitlair.app.data.Attachment
 import com.habitlair.app.data.ChatMessage
 import com.habitlair.app.data.ChatSession
-import androidx.compose.foundation.clickable
 import com.habitlair.app.data.Provider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -283,12 +284,12 @@ fun AiChatScreen(nav: NavController) {
                 val lastId = messages.lastOrNull()?.id
                 items(messages, key = { it.id }) { m ->
                     Box(Modifier.animateItem()) {
-                    MessageBubble(
-                        m = m, all = messages, isLast = m.id == lastId, vm = vm, habitNames = habitNames, taskNames = taskNames,
-                        onCopy = { copyToClipboard(ctx, if (m.role == "error") m.text.substringBefore(ERROR_SEP) else m.text) },
-                        onReply = { replyTo = m },
-                        onRetry = { vm.retry(m.id) }
-                    )
+                        MessageBubble(
+                            m = m, all = messages, isLast = m.id == lastId, vm = vm, habitNames = habitNames, taskNames = taskNames,
+                            onCopy = { copyToClipboard(ctx, if (m.role == "error") m.text.substringBefore(ERROR_SEP) else m.text) },
+                            onReply = { replyTo = m },
+                            onRetry = { vm.retry(m.id) }
+                        )
                     }
                 }
                 if (sending) item {
@@ -430,7 +431,6 @@ fun AiHistoryScreen(nav: NavController) {
             { vm.undo(id); confirm = null }, { confirm = null })
     }
 }
-
 
 /** First-run setup: pick a provider, paste a key, choose from every available model, test and save. */
 @Composable
